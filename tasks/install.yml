@@ -7,6 +7,12 @@
     sudoers_root_group: "{{ distribution_groups[ansible_facts.distribution] | default('root') }}"
   when: sudoers_root_group is not defined
 
+- name: "Check if sudo is installed"
+  ansible.builtin.stat:
+    path: /usr/bin/sudo
+    get_checksum: false
+  register: __sudoers_sudo
+
 - name: "Ensure sudo is installed"
   ansible.builtin.package:
     name: "sudo"
@@ -15,7 +21,9 @@
   retries: 12
   delay: 10
   until: __pkg_result is success
-  when: ansible_facts.distribution != 'MacOSX'
+  when:
+    - ansible_facts.distribution != 'MacOSX'
+    - not __sudoers_sudo.stat.exists
   become: true
 
 # - name: "Ensure permission 4110 on /usr/bin/sudo"
