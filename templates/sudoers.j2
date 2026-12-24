@@ -71,7 +71,7 @@ User_Alias    {{ ua.name }} = {% for user in ua.users %}{% if not loop.last %}{{
 {% endif %}
 
 {% endif %}
-{% if item.user_specifications | json_query('[*].defaults') | flatten | length > 0 %}
+{% if item.user_specifications | default([]) | json_query('[*].defaults') | flatten | length > 0 %}
 # Default override specifications
 {% for spec in item.user_specifications %}
 {% if spec.type is defined %}
